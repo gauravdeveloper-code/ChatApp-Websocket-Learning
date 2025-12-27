@@ -8,8 +8,9 @@
 </head>
 
 <body>
+
 <div class="auth-wrapper">
-    <div class="card">
+  <div class="card">
     <h1>Welcome Back</h1>
 
     <input id="email" type="email" placeholder="Email" autofocus>
@@ -19,34 +20,42 @@
     <div id="msg"></div>
 
     <div class="footer">
-        No account? <a href="signup.html">Create one</a>
+      No account? <a href="signup.html">Create one</a>
     </div>
-    </div>
+  </div>
 </div>
 
+<!-- ✅ AUTO THEME APPLY (NO TOGGLE HERE) -->
+<script>
+const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+const savedTheme = localStorage.getItem("theme");
+const theme = savedTheme || (systemPrefersDark ? "dark" : "light");
+document.documentElement.setAttribute("data-theme", theme);
+</script>
+
+<!-- ================== LOGIN LOGIC ================== -->
 <script>
 const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
 const loginBtn = document.getElementById("loginBtn");
 const msg = document.getElementById("msg");
 
-// ENTER → focus password
-emailInput.addEventListener("keydown", (e) => {
+// Enter → focus password
+emailInput.addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
     passwordInput.focus();
   }
 });
 
-// ENTER on password → submit
-passwordInput.addEventListener("keydown", (e) => {
+// Enter on password → submit
+passwordInput.addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
     login();
   }
 });
 
-// Button click
 loginBtn.addEventListener("click", login);
 
 async function login() {
@@ -54,7 +63,7 @@ async function login() {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      email: emailInput.value,
+      email: emailInput.value.trim(),
       password: passwordInput.value
     })
   });

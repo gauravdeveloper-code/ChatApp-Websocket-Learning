@@ -10,7 +10,22 @@
 <body>
 
 <div class="app">
-  <header>💬 Secure Chat</header>
+
+  <!-- ✅ FIXED HEADER -->
+  <header class="chat-header">
+    <span>💬 Secure Chat</span>
+
+    <button id="themeToggle" class="theme-btn" aria-label="Toggle theme">
+      <!-- SVG ICON -->
+      <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41
+                 M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+  </header>
+
   <div id="messages" class="messages"></div>
 
   <footer>
@@ -19,6 +34,36 @@
   </footer>
 </div>
 
+<!-- ================= THEME LOGIC ================= -->
+<script>
+const root = document.documentElement;
+const toggleBtn = document.getElementById("themeToggle");
+const icon = document.getElementById("themeIcon");
+
+// detect system theme
+const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+// saved theme OR system preference
+const savedTheme = localStorage.getItem("theme");
+const initialTheme = savedTheme || (systemPrefersDark ? "dark" : "light");
+
+applyTheme(initialTheme);
+
+// toggle manually
+toggleBtn.addEventListener("click", () => {
+  const current = root.getAttribute("data-theme");
+  const next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  localStorage.setItem("theme", next);
+});
+
+function applyTheme(theme) {
+  root.setAttribute("data-theme", theme);
+  icon.style.transform = theme === "dark" ? "rotate(45deg)" : "rotate(0deg)";
+}
+</script>
+
+<!-- ================= CHAT LOGIC ================= -->
 <script>
 const token = localStorage.getItem("token");
 if (!token) location.href = "login.html";
