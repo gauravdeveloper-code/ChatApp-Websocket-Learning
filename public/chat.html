@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="app">
+  <header>💬 Secure Chat</header>
+  <div id="messages" class="messages"></div>
+
+  <footer>
+    <input id="text" placeholder="Type a message…" />
+    <button onclick="send()">Send</button>
+  </footer>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) location.href = "login.html";
+
+const ws = new WebSocket(
+  (location.protocol === "https:" ? "wss" : "ws") +
+  "://" + location.host + "/?token=" + token
+);
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("text");
+
+function initials(email) {
+  return email ? email[0].toUpperCase() : "U";
+}
+
+function time() {
+  return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function addMessage({ text, type, from }) {
+  const row = document.createElement("div");
+  row.className = `message-row ${type}`;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.innerText = type === "outgoing" ? "You" : initials(from);
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerText = text;
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.innerText = time();
+
+  bubble.appendChild(meta);
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+
+  messages.appendChild(row);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+ws.onmessage = e => {
+  const data = JSON.parse(e.data);
+  if (data.type === "chat") {
+    addMessage({
+      text: data.message,
+      type: "incoming",
+      from: data.from
+    });
+  }
+};
+
+function send() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  ws.send(text);
+  addMessage({ text, type: "outgoing" });
+  input.value = "";
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") send();
+});
+</script>
+
+</body>
+</html>
